@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "extensionId": "vapor3D",
+  "migrations": [
+    {
+      "from": "5.0.9",
+      "to": "5.1.0",
+      "map": {
+        "ST_Enable": "gl_Enable",
+        "ST_Disable": "gl_Disable",
+        "ST_CullFace": "gl_CullFace",
+        "ST_FrontFace": "gl_FrontFace",
+        "ST_ColorMask": "gl_ColorMask",
+        "ST_BlendFuncSeparate": "gl_BlendFuncSeparate",
+        "ST_BlendEquation": "gl_BlendEquation",
+        "ST_BlendEquationSeparate": "gl_BlendEquationSeparate",
+        "ST_BlendColor": "gl_BlendColor",
+        "ST_DepthMask": "gl_DepthMask",
+        "ST_DepthFunc": "gl_DepthFunc",
+        "ST_DepthRange": "gl_DepthRange",
+        "ST_PolygonOffset": "gl_PolygonOffset",
+        "ST_StencilMask": "gl_StencilMask",
+        "ST_StencilOp": "gl_StencilOp",
+        "ST_StencilFunc": "gl_StencilFunc"
+      }
+    }
+  ]
+}

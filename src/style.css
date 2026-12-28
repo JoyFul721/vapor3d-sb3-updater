@@ -1,0 +1,114 @@
+:root {
+  font-family: Manrope, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #e7eaf0;
+  background: #10141d;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 82% 4%, rgba(84, 99, 255, .16), transparent 34rem),
+    radial-gradient(ellipse at 8% 60%, rgba(18, 194, 166, .07), transparent 32rem),
+    #10141d;
+}
+
+.shell { width: min(760px, calc(100% - 40px)); margin: 0 auto; padding: 82px 0 42px; }
+.hero { margin-bottom: 36px; }
+.eyebrow, .section-label {
+  color: #8390a7;
+  font-family: "DM Mono", monospace;
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.eyebrow { margin: 0 0 15px; }
+h1 { margin: 0; font-size: clamp(32px, 7vw, 48px); letter-spacing: -.055em; line-height: 1.12; }
+h1 span { color: #8d98ac; font-weight: 500; }
+.intro { margin: 14px 0 0; color: #9da7b8; font-size: 14px; line-height: 1.7; }
+.panel {
+  padding: clamp(22px, 5vw, 38px);
+  border: 1px solid #293140;
+  border-radius: 18px;
+  background: rgba(24, 30, 42, .88);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .24);
+}
+.section-label { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
+.section-label span, legend span { color: #e4e9f2; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+.dropzone {
+  min-height: 146px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px dashed #465268;
+  border-radius: 12px;
+  background: #151b26;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+.dropzone:hover, .dropzone.dragging { border-color: #8391ff; background: #1a2030; }
+.dropzone input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.dropzone:focus-within { outline: 2px solid #8391ff; outline-offset: 3px; }
+.upload-icon { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px; background: #292f4b; color: #a9b1ff; font-size: 20px; }
+.dropzone strong { font-size: 13px; font-weight: 600; }
+.dropzone small, .field small, .radio-card small { color: #7f8a9e; font-size: 11px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 30px; }
+select {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid #384254;
+  border-radius: 8px;
+  color: #e7eaf0;
+  background: #151b26;
+  font: inherit;
+  font-size: 13px;
+}
+select:disabled { color: #758096; cursor: not-allowed; }
+.field small { display: block; min-height: 30px; margin-top: 7px; line-height: 1.5; }
+.source-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 24px 0 22px; padding: 0; border: 0; }
+.source-options legend { grid-column: 1 / -1; margin-bottom: 0; }
+.radio-card { display: flex; align-items: flex-start; gap: 10px; min-height: 67px; padding: 13px; border: 1px solid #343e4f; border-radius: 9px; background: #151b26; cursor: pointer; }
+.radio-card:has(input:checked) { border-color: #727ff2; background: #1c2234; }
+.radio-card input { margin: 3px 0 0; accent-color: #8e98ff; }
+.radio-card strong, .radio-card small { display: block; }
+.radio-card strong { margin-bottom: 4px; font-size: 12px; }
+.radio-card small { font-size: 10px; }
+button {
+  display: flex;
+  width: 100%;
+  height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 9px;
+  color: #101321;
+  background: #aab2ff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+button:hover:not(:disabled) { transform: translateY(-1px); background: #c1c7ff; }
+button:disabled { color: #727b8e; background: #303747; cursor: not-allowed; }
+.status { min-height: 18px; margin: 14px 0 0; color: #a6afc0; font-size: 11px; line-height: 1.6; }
+.status.success { color: #75d8b8; }
+.status.error { color: #ff9a9a; }
+.summary { display: grid; gap: 7px; margin-top: 14px; padding: 15px; border: 1px solid #2e5d50; border-radius: 9px; background: #172a28; color: #a5cabc; font-size: 11px; }
+.summary strong { margin-bottom: 2px; color: #86e0bd; font-size: 12px; }
+footer { margin-top: 20px; color: #687386; font-size: 10px; text-align: center; }
+
+@media (max-width: 560px) {
+  .shell { padding-top: 48px; }
+  .grid, .source-options { grid-template-columns: 1fr; }
+  .source-options legend { grid-column: auto; }
+  .field small { min-height: 0; margin-bottom: 3px; }
+}
