@@ -1,0 +1,15 @@
+import { defineConfig } from 'vite';
+
+const proxy = {
+  '/ccw-api': {
+    target: 'https://bfs-web.ccw.site',
+    changeOrigin: true,
+    rewrite: (path) => path.replace(/^\/ccw-api/, ''),
+  },
+};
+
+export default defineConfig({
+  base: '/vapor3d-sb3-updater/',
+  server: { proxy },
+  preview: { proxy },
+});

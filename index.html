@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vapor3D Updater</title>
+  </head>
+  <body>
+    <main class="shell">
+      <h1>Vapor3D Updater</h1>
+
+      <section class="panel">
+        <label class="section-label" for="project-file">Project</label>
+        <label class="dropzone" for="project-file">
+          <input id="project-file" type="file" accept=".sb3,application/zip" />
+          <strong id="file-name">Drop or select .sb3</strong>
+        </label>
+
+        <div class="field">
+          <label class="section-label" for="target-version">Target version</label>
+          <select id="target-version" disabled>
+            <option value="">Loading…</option>
+          </select>
+          <small id="mapping-note"></small>
+        </div>
+
+        <fieldset class="source-options">
+          <legend class="section-label">Source</legend>
+          <label class="radio-card">
+            <input type="radio" name="source" value="github" checked />
+            <span>GitHub</span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="source" value="ccw" />
+            <span>CCW</span>
+          </label>
+        </fieldset>
+
+        <button id="update-button" type="button" disabled>Update</button>
+        <p id="status" class="status" role="status" aria-live="polite">Loading…</p>
+        <div id="summary" class="summary" hidden></div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
