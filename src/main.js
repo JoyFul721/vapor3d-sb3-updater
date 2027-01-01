@@ -3,8 +3,10 @@ import migrationsData from '../opcode-migrations.json';
 import './style.css';
 
 const API_URL = 'https://bfs-web.ccw.site/extensions/vapor3D';
-const RELEASES_URL = 'https://api.github.com/repos/JoyFul721/Vapor3D/releases?per_page=100';
-const GITHUB_RELEASE_BASE = 'https://github.com/JoyFul721/Vapor3D/releases/download';
+const JSDELIVR_PACKAGE_URL = 'https://data.jsdelivr.com/v1/package/gh/JoyFul721/Vapor3D';
+const RELEASE_DOWNLOAD_BASE = 'https://github.com/JoyFul721/Vapor3D/releases/download';
+const RELEASE_PROXY_BASE = ['localhost', '127.0.0.1'].includes(location.hostname) ? '/github-release' : '';
+const RELEASE_CORS_PROXY = 'https://corsproxy.io/?url=';
 // Use Vite proxy in local dev/preview; request CCW directly in production.
 const PROXY_BASE = ['localhost', '127.0.0.1'].includes(location.hostname) ? '/ccw-api' : '';
 const REQUEST_TIMEOUT_MS = 15000;
@@ -22,6 +24,7 @@ let selectedFile = null;
 let project = null;
 let versions = [];
 let ccwVersions = null;
+let githubVersions = null;
 const migrations = (Array.isArray(migrationsData.migrations) ? migrationsData.migrations : [])
   .map((item) => ({ version: versionText(item.version ?? item.to ?? item.from), map: item.map }))
   .filter((item) => item.version)
@@ -64,8 +67,9 @@ function extensionEntries(json) {
 }
 
 function normalizeVersions(body) {
-  if (!Array.isArray(body?.versions)) throw new Error('Missing body.versions in CCW response.');
-  return body.versions.map((item) => {
+  const payload = Array.isArray(body?.versions) ? body : body?.body;
+  if (!Array.isArray(payload?.versions)) throw new Error('Missing body.versions in CCW response.');
+  return payload.versions.map((item) => {
     const version = versionText(item);
     if (!version) return null;
     const assetUri = typeof item === 'object' && item ? item.assetUri : undefined;
@@ -105,26 +109,28 @@ function syncVersionOptions() {
 }
 
 async function loadVersions() {
+  const source = document.querySelector('input[name="source"]:checked').value;
   try {
-    console.debug('[vapor3d] fetch releases', RELEASES_URL);
-    const response = await fetchWithTimeout(RELEASES_URL);
-    console.debug('[vapor3d] releases response', response.status);
-    if (!response.ok) throw new Error(`GitHub API HTTP ${response.status}`);
-    const releases = await response.json();
-    console.debug('[vapor3d] releases', Array.isArray(releases) ? releases.length : releases);
-    versions = (Array.isArray(releases) ? releases : [])
-      .filter((release) => !release.draft && !release.prerelease && /^v?\d/.test(release.tag_name || ''))
-      .map((release) => versionText(release.tag_name))
-      .filter(Boolean);
+    if (source === 'ccw') {
+      versions = (await loadCcwVersions()).map((item) => item.version);
+      syncVersionOptions();
+      setStatus(versions.length ? 'CCW versions loaded' : 'No CCW versions available', versions.length ? 'success' : '');
+      return;
+    }
+
+    const response = await fetchWithTimeout(JSDELIVR_PACKAGE_URL);
+    if (!response.ok) throw new Error(`jsDelivr version index HTTP ${response.status}`);
+    const packageInfo = await response.json();
+    versions = (Array.isArray(packageInfo?.versions) ? packageInfo.versions : [])
+      .filter((version) => /^\d+(?:\.\d+){1,3}$/.test(version));
     syncVersionOptions();
-    setStatus(versions.length ? 'Versions loaded' : 'No versions available', versions.length ? 'success' : '');
+    setStatus(versions.length ? 'GitHub Release versions loaded' : 'No GitHub Release versions available', versions.length ? 'success' : '');
   } catch (error) {
     console.error('[vapor3d] loadVersions failed', error);
     setStatus(`Load failed: ${error.message}`, 'error');
-    targetSelect.disabled = true;
+    targetSelect.disabled = false;
   }
 }
-
 async function loadCcwVersions() {
   if (ccwVersions) return ccwVersions;
   const url = PROXY_BASE ? `${PROXY_BASE}${new URL(API_URL).pathname}` : API_URL;
@@ -189,23 +195,25 @@ function encodeBase64(text) {
 }
 
 async function getExtensionSource(version) {
-  if (document.querySelector('input[name="source"]:checked').value === 'ccw') {
+  const source = document.querySelector('input[name="source"]:checked').value;
+  if (source === 'ccw') {
     const metadata = (await loadCcwVersions()).find((item) => item.version === version);
-    if (!metadata?.assetUri) throw new Error(`No assetUri for ${version}.`);
+    if (!metadata?.assetUri) throw new Error(`No CCW assetUri for ${version}.`);
     return metadata.assetUri;
   }
-  const url = `${GITHUB_RELEASE_BASE}/v${version}/vapor3d.js`;
+
+  const releasePath = `/JoyFul721/Vapor3D/releases/download/v${version}/vapor3d.js`;
+  const releaseUrl = `${RELEASE_DOWNLOAD_BASE}/v${version}/vapor3d.js`;
+  const url = RELEASE_PROXY_BASE
+    ? `${RELEASE_PROXY_BASE}${releasePath}`
+    : `${RELEASE_CORS_PROXY}${encodeURIComponent(releaseUrl)}`;
   const response = await fetchWithTimeout(url);
-  if (!response.ok) {
-    if (response.status === 404) throw new Error(`vapor3d.js not found for ${version} (404).`);
-    throw new Error(`GitHub download failed: HTTP ${response.status}`);
-  }
+  if (!response.ok) throw new Error(`GitHub Release asset HTTP ${response.status} for ${version}.`);
   return `data:text/javascript;base64,${encodeBase64(await response.text())}`;
 }
-
 async function updateProject() {
   updateButton.disabled = true;
-  setStatus('Working…');
+  setStatus('Working...');
   try {
     const to = targetSelect.value;
     if (!extensionEntries(project).length) throw new Error('No Vapor3D extension URL found.');
@@ -224,7 +232,8 @@ async function updateProject() {
     const url = URL.createObjectURL(output);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = `${selectedFile.name.replace(/\.sb3$/i, '')}_updated.sb3`;
+    const sourceName = document.querySelector('input[name="source"]:checked').value;
+    anchor.download = `${selectedFile.name.replace(/\.sb3$/i, '')}_${sourceName}_${to}.sb3`;
     anchor.click();
     URL.revokeObjectURL(url);
 
@@ -260,6 +269,14 @@ dropzone.addEventListener('drop', (event) => {
   if (file) void readProject(file);
 });
 targetSelect.addEventListener('change', syncVersionOptions);
+for (const input of document.querySelectorAll('input[name="source"]')) {
+  input.addEventListener('change', () => {
+    versions = [];
+    syncVersionOptions();
+    setStatus('Loading versions...');
+    void loadVersions();
+  });
+}
 updateButton.addEventListener('click', () => void updateProject());
 
 void loadVersions();
