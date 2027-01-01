@@ -211,9 +211,9 @@ async function updateProject() {
     const url = URL.createObjectURL(output);
     const anchor = document.createElement('a');
     anchor.href = url;
-    const sourceName = document.querySelector('input[name="source"]:checked').value;
-    anchor.download = `${selectedFile.name.replace(/\.sb3$/i, '')}_${sourceName}_${to}.sb3`;
-    anchor.click();
+    const sourceMode = document.querySelector('input[name="source"]:checked').value;
+    const fileMode = sourceMode === 'embedded' ? 'embedded' : 'url';
+    anchor.download = `${selectedFile.name.replace(/\.sb3$/i, '')}_${fileMode}_${to}.sb3`;
     URL.revokeObjectURL(url);
 
     summary.innerHTML = `<strong>Done</strong><span>Opcodes replaced: ${replacedOpcodes}</span><span>Version: ${to}</span>`;
