@@ -19,7 +19,7 @@
         <div class="field">
           <label class="section-label" for="target-version">Target version</label>
           <select id="target-version" disabled>
-            <option value="">Loading…</option>
+            <option value="">Loading鈥?/option>
           </select>
           <small id="mapping-note"></small>
         </div>
@@ -27,17 +27,17 @@
         <fieldset class="source-options">
           <legend class="section-label">Source</legend>
           <label class="radio-card">
-            <input type="radio" name="source" value="github" />
-            <span>GitHub</span>
+            <input type="radio" name="source" value="embedded" />
+            <span>Embedded URL</span>
           </label>
           <label class="radio-card">
             <input type="radio" name="source" value="ccw" checked />
-            <span>CCW</span>
+            <span>CCW URL</span>
           </label>
         </fieldset>
 
         <button id="update-button" type="button" disabled>Update</button>
-        <p id="status" class="status" role="status" aria-live="polite">Loading…</p>
+        <p id="status" class="status" role="status" aria-live="polite">Loading鈥?/p>
         <div id="summary" class="summary" hidden></div>
       </section>
     </main>

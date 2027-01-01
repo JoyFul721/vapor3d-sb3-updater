@@ -3,10 +3,6 @@ import migrationsData from '../opcode-migrations.json';
 import './style.css';
 
 const API_URL = 'https://bfs-web.ccw.site/extensions/vapor3D';
-const JSDELIVR_PACKAGE_URL = 'https://data.jsdelivr.com/v1/package/gh/JoyFul721/Vapor3D';
-const RELEASE_DOWNLOAD_BASE = 'https://github.com/JoyFul721/Vapor3D/releases/download';
-const RELEASE_PROXY_BASE = ['localhost', '127.0.0.1'].includes(location.hostname) ? '/github-release' : '';
-const RELEASE_CORS_PROXY = 'https://corsproxy.io/?url=';
 // Use Vite proxy in local dev/preview; request CCW directly in production.
 const PROXY_BASE = ['localhost', '127.0.0.1'].includes(location.hostname) ? '/ccw-api' : '';
 const REQUEST_TIMEOUT_MS = 15000;
@@ -109,22 +105,10 @@ function syncVersionOptions() {
 }
 
 async function loadVersions() {
-  const source = document.querySelector('input[name="source"]:checked').value;
   try {
-    if (source === 'ccw') {
-      versions = (await loadCcwVersions()).map((item) => item.version);
-      syncVersionOptions();
-      setStatus(versions.length ? 'CCW versions loaded' : 'No CCW versions available', versions.length ? 'success' : '');
-      return;
-    }
-
-    const response = await fetchWithTimeout(JSDELIVR_PACKAGE_URL);
-    if (!response.ok) throw new Error(`jsDelivr version index HTTP ${response.status}`);
-    const packageInfo = await response.json();
-    versions = (Array.isArray(packageInfo?.versions) ? packageInfo.versions : [])
-      .filter((version) => /^\d+(?:\.\d+){1,3}$/.test(version));
+    versions = (await loadCcwVersions()).map((item) => item.version);
     syncVersionOptions();
-    setStatus(versions.length ? 'GitHub Release versions loaded' : 'No GitHub Release versions available', versions.length ? 'success' : '');
+    setStatus(versions.length ? 'CCW versions loaded' : 'No CCW versions available', versions.length ? 'success' : '');
   } catch (error) {
     console.error('[vapor3d] loadVersions failed', error);
     setStatus(`Load failed: ${error.message}`, 'error');
@@ -195,20 +179,15 @@ function encodeBase64(text) {
 }
 
 async function getExtensionSource(version) {
-  const source = document.querySelector('input[name="source"]:checked').value;
-  if (source === 'ccw') {
-    const metadata = (await loadCcwVersions()).find((item) => item.version === version);
-    if (!metadata?.assetUri) throw new Error(`No CCW assetUri for ${version}.`);
+  const metadata = (await loadCcwVersions()).find((item) => item.version === version);
+  if (!metadata?.assetUri) throw new Error(`No CCW assetUri for ${version}.`);
+
+  if (document.querySelector('input[name="source"]:checked').value === 'ccw') {
     return metadata.assetUri;
   }
 
-  const releasePath = `/JoyFul721/Vapor3D/releases/download/v${version}/vapor3d.js`;
-  const releaseUrl = `${RELEASE_DOWNLOAD_BASE}/v${version}/vapor3d.js`;
-  const url = RELEASE_PROXY_BASE
-    ? `${RELEASE_PROXY_BASE}${releasePath}`
-    : `${RELEASE_CORS_PROXY}${encodeURIComponent(releaseUrl)}`;
-  const response = await fetchWithTimeout(url);
-  if (!response.ok) throw new Error(`GitHub Release asset HTTP ${response.status} for ${version}.`);
+  const response = await fetchWithTimeout(metadata.assetUri);
+  if (!response.ok) throw new Error(`CCW asset HTTP ${response.status} for ${version}.`);
   return `data:text/javascript;base64,${encodeBase64(await response.text())}`;
 }
 async function updateProject() {
