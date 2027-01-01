@@ -6,6 +6,7 @@ const API_URL = 'https://bfs-web.ccw.site/extensions/vapor3D';
 // Use Vite proxy in local dev/preview; request CCW directly in production.
 const PROXY_BASE = ['localhost', '127.0.0.1'].includes(location.hostname) ? '/ccw-api' : '';
 const REQUEST_TIMEOUT_MS = 15000;
+const EXTENSION_ID = migrationsData.extensionId || 'vapor3D';
 
 const fileInput = document.querySelector('#project-file');
 const fileName = document.querySelector('#file-name');
@@ -158,9 +159,15 @@ function applyOpcodeMigrations(json, chain) {
     }
     for (const target of json.targets) {
       for (const block of Object.values(target.blocks ?? {})) {
-        if (block && typeof block.opcode === 'string' && Object.hasOwn(migration.map, block.opcode)) {
-          block.opcode = migration.map[block.opcode];
-          count += 1;
+        if (block && typeof block.opcode === 'string') {
+          const prefix = `${EXTENSION_ID}_`;
+          const hasPrefix = block.opcode.startsWith(prefix);
+          const opcodeName = hasPrefix ? block.opcode.slice(prefix.length) : block.opcode;
+          if (Object.hasOwn(migration.map, opcodeName)) {
+            const migratedName = migration.map[opcodeName];
+            block.opcode = hasPrefix ? `${prefix}${migratedName}` : migratedName;
+            count += 1;
+          }
         }
       }
     }
@@ -214,6 +221,7 @@ async function updateProject() {
     const sourceMode = document.querySelector('input[name="source"]:checked').value;
     const fileMode = sourceMode === 'embedded' ? 'embedded' : 'url';
     anchor.download = `${selectedFile.name.replace(/\.sb3$/i, '')}_${fileMode}_${to}.sb3`;
+    anchor.click();
     URL.revokeObjectURL(url);
 
     summary.innerHTML = `<strong>Done</strong><span>Opcodes replaced: ${replacedOpcodes}</span><span>Version: ${to}</span>`;
